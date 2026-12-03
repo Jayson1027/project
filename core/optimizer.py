@@ -26,7 +26,7 @@ class MarketStats:
     prices: pd.DataFrame   # 歷史收盤價（欄位順序同 tickers）
 
 
-def load_prices(tickers: list[str] = TICKERS, years: int = 3) -> pd.DataFrame:
+def load_prices(tickers: list[str] = TICKERS, years: int = 10) -> pd.DataFrame:
     end = date.today() + timedelta(days=1)
     start = end - timedelta(days=int(365.25 * years))
     prices = ETFDataPipeline(asset=tickers, start_date=start.isoformat(), end_date=end.isoformat()).fetch_data()

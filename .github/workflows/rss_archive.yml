@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "0 1 * * *"   # 每天 UTC 01:00（台灣 09:00），GitHub 排程可能延遲
   workflow_dispatch:       # 可在 Actions 頁面手動執行
+  push:                    # 腳本或排程設定更新時自動跑一次，確認仍正常
+    branches: [main]
+    paths:
+      - scripts/archive_rss.py
+      - .github/workflows/rss_archive.yml
 
 permissions:
   contents: write

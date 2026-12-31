@@ -14,8 +14,8 @@ class ETFDataPipeline:
     def fetch_data(self) -> pd.DataFrame:
         print(f"開始抓取數據: {self.asset}")
         
-        # 1. 去 Yahoo 抓資料，並只留下『Close(收盤價)』這一欄
-        self.raw_data = yf.download(self.asset, start=self.start_date, end=self.end_date)['Close']
+        # 1. 去 Yahoo 抓資料，並只留下『Close(收盤價)』這一欄；auto_adjust=True 確保是配息與分割調整後的價格
+        self.raw_data = yf.download(self.asset, start=self.start_date, end=self.end_date, auto_adjust=True)['Close']
         
         # 2. 刪除所有空白格（把週末沒開盤、缺漏的日期整列刪掉）
         self.raw_data = self.raw_data.dropna()

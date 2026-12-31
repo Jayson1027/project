@@ -139,7 +139,7 @@ def judge(api_key: str) -> None:
             請只根據提供的段落判斷，不要用你對該時期的其他知識補充。
             """
             response = client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-3.5-flash-lite",
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",

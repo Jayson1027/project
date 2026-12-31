@@ -29,7 +29,7 @@ class QueryExpansionEngine:
             api_version="v1beta",
             retry_options=types.HttpRetryOptions(attempts=5, initial_delay=2.0, max_delay=30.0, http_status_codes=[503]),
         ))
-        self.model_name = 'gemini-2.5-flash'
+        self.model_name = 'gemini-3.5-flash-lite'
         
     def generate_plan(self, runtime_news: str, fed_state: str, market_focus: str) -> list[dict]:
         print("\n[Step 2 - Phase 1] 正在綜合 Fed 狀態、市場關注與突發新聞，生成 3 個核心 Queries")

@@ -18,7 +18,7 @@ class StateTracker:
             api_version="v1beta",
             retry_options=types.HttpRetryOptions(attempts=5, initial_delay=2.0, max_delay=30.0, http_status_codes=[503]),
         ))
-        self.model_name = 'gemini-2.5-flash'
+        self.model_name = 'gemini-3.5-flash-lite'
         self._current_macro_state = self._fetch_and_analyze_latest_state()
 
     def _fetch_and_analyze_latest_state(self) -> dict:

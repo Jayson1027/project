@@ -3,14 +3,50 @@ from core.clawer import FinancialNewsCrawler
 import asyncio
 import datetime
 
+from dotenv import load_dotenv
+
+load_dotenv()  # Wikipedia 與 SEC 需要 .env 的 SEC_CONTACT_EMAIL（附在 User-Agent 作為聯絡方式）
+
+# 只用條款允許自動抓取並交給 AI 分析的來源（WSJ、CNBC 的條款禁止，已移除）
 NEWS_SOURCES = {
-    # 1. 聯準會官方新聞（專注利率、貨幣政策，對 TLT / SPY 極度重要，零雜訊）
-    "Federal_Reserve": "https://www.federalreserve.gov/feeds/press_monetary.xml",
-    
-    # 2. CNBC 市場頻道（過濾掉政治與生活新聞，只留美股、美債、黃金、油價）
-    "CNBC_Markets": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
-    
-    "WSJ_Tech": "https://feeds.content.dowjones.io/public/rss/RSSWSJD"
+    # 1. 聯準會貨幣政策新聞稿與官員演講（公有領域，註明出自 Federal Reserve Board）
+    "Federal_Reserve": {
+        "type": "rss",
+        "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
+        "full_text": True,
+    },
+    "Fed_Speeches": {
+        "type": "rss",
+        "url": "https://www.federalreserve.gov/feeds/speeches.xml",
+        "full_text": True,
+    },
+    # 2. BEA 經濟數據發布：GDP、PCE 物價、個人所得等（公有領域，註明出自 BEA）
+    "BEA_Releases": {
+        "type": "rss",
+        "url": "https://apps.bea.gov/rss/rss.xml",
+        "full_text": False,
+    },
+    # 3. Wikipedia 每日時事（CC BY-SA 4.0，附頁面網址註明出處）
+    #    Business and economy 對應大盤、Science and technology 對應科技股，
+    #    Armed conflicts and attacks 與 International relations 對應黃金的地緣政治避險需求
+    "Wikipedia_Current_Events": {
+        "type": "wikipedia_current_events",
+        "categories": [
+            "Business and economy",
+            "Science and technology",
+            "Armed conflicts and attacks",
+            "International relations",
+        ],
+        "days": 7,
+    },
+    # 4. QQQ 前八大持股最近一季的財報新聞稿（SEC EDGAR 公開申報文件；需在 .env 設定 SEC_CONTACT_EMAIL）
+    #    財報一季才一次，所以時間窗用 100 天，不受一般新聞 7 天的限制
+    "SEC_Earnings": {
+        "type": "sec_earnings",
+        "tickers": ["NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "AVGO", "TSLA"],
+        "days": 100,
+        "max_chars": 2500,
+    },
 }
 
 TARGET_ASSETS = ["SPY", "QQQ", "TLT", "GLD"]

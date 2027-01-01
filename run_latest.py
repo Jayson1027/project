@@ -24,8 +24,11 @@ NEWS_WINDOW = timedelta(days=7)
 
 
 def recent_news(articles: list[dict], window: timedelta = NEWS_WINDOW) -> list[dict]:
-    """只保留發布時間在 window 內的新聞；沒有時區的時間視為 UTC，無法解析時間的捨棄。"""
-    cutoff = datetime.now(timezone.utc) - window
+    """只保留發布時間在 window 內的新聞；沒有時區的時間視為 UTC，無法解析時間的捨棄。
+
+    新聞若帶有 window_days（例如財報新聞稿一季才一次），就改用它自己的時間窗。
+    """
+    now = datetime.now(timezone.utc)
     recent = []
     for a in articles:
         dt = a.get("published_dt")
@@ -33,7 +36,8 @@ def recent_news(articles: list[dict], window: timedelta = NEWS_WINDOW) -> list[d
             continue
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=timezone.utc)
-        if dt >= cutoff:
+        own_window = timedelta(days=a["window_days"]) if a.get("window_days") else window
+        if dt >= now - own_window:
             recent.append(a)
     return recent
 

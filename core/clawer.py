@@ -179,7 +179,7 @@ class FinancialNewsCrawler:
     """sources 格式：{來源名稱: 設定}
 
     RSS 來源：{"type": "rss", "url": ..., "full_text": 是否抓原文（只限公有領域或允許轉用的官方網站）,
-              "max_chars": 2500, "skip_title_prefixes": [要略過的標題開頭, ...]}
+              "max_chars": 2500, "skip_title_prefixes": [要略過的標題開頭, ...], "days": 時間窗（選填）}
     Wikipedia 來源：{"type": "wikipedia_current_events", "categories": [分類名稱, ...], "days": 7, "max_chars": 2500}
     SEC 來源：{"type": "sec_earnings", "tickers": [股票代號, ...], "days": 100, "max_chars": 2500, "outlook_chars": 800}
       抓每家公司最近一份 8-K 財報公告（Item 2.02）附件 99.1 的新聞稿：開頭重點與財務摘要，加上財測段落。
@@ -269,14 +269,17 @@ class FinancialNewsCrawler:
                     content = self.clean_text(desc_elem.text if desc_elem is not None else "")
 
                 if clean_title:
-                    cleaned_articles.append({
+                    article = {
                         "source": source_name,
                         "published_at": pub_date,
                         "published_dt": self.parse_pub_date(pub_date),
                         "title": clean_title,
                         "content": content,
                         "url": link,
-                    })
+                    }
+                    if config.get("days"):  # 發布頻率低的來源（例如 BEA）用自己的時間窗
+                        article["window_days"] = config["days"]
+                    cleaned_articles.append(article)
 
                 self.seen_urls.add(link)
 

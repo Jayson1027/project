@@ -27,6 +27,9 @@ NEWS_SOURCES = {
         "type": "rss",
         "url": "https://apps.bea.gov/rss/rss.xml",
         "full_text": False,
+        # 約每一兩週才發布一次，7 天窗常抓不到。個人所得與支出、GDP 每月發布，
+        # 遇假期可能相隔 36 天（2026/12/23 → 2027/1/28），所以用 45 天；每次最多讀最新 5 則
+        "days": 45,
     },
     # 3. Wikipedia 每日時事（CC BY-SA 4.0，附頁面網址註明出處）
     #    Business and economy 對應大盤、Science and technology 對應科技股，

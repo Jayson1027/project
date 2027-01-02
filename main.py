@@ -14,6 +14,8 @@ NEWS_SOURCES = {
         "type": "rss",
         "url": "https://www.federalreserve.gov/feeds/press_monetary.xml",
         "full_text": True,
+        # 會議紀錄的發布公告只有「紀錄已公布」一段話，紀錄全文由 Qdrant 提供
+        "skip_title_prefixes": ["Minutes of the Federal Open Market Committee"],
     },
     "Fed_Speeches": {
         "type": "rss",

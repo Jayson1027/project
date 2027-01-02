@@ -37,7 +37,7 @@ class SentimentAnalysis(BaseModel):
     overall_risk_score: int = Field(description="整體市場風險分數，0 = 極低風險，100 = 極高風險", ge=0, le=100)
     tech_sector_sentiment: float = Field(description="科技類股情緒，-1 = 極度悲觀，1 = 極度樂觀", ge=-1, le=1)
     bond_sector_sentiment: float = Field(description="長天期公債情緒，-1 = 極度悲觀，1 = 極度樂觀", ge=-1, le=1)
-    gold_sentiment: float = Field(description="黃金情緒（避險、地緣政治與抗通膨需求），-1 = 極度悲觀，1 = 極度樂觀", ge=-1, le=1)
+    gold_sentiment: float = Field(description="黃金情緒（實質利率、美元、避險、地緣政治與抗通膨需求），-1 = 極度悲觀，1 = 極度樂觀", ge=-1, le=1)
 
 
 class HistoricalAnalog(BaseModel):
@@ -113,6 +113,10 @@ class MacroAgent:
         5. 新聞附有發布時間，請以較新的新聞為主。
         6. 文字欄位請使用繁體中文。
         7. confidence 反映判斷的把握程度：新聞、市場數據與 Fed 狀態方向一致時填 HIGH；互相矛盾或資訊不足時填 LOW。
+        8. gold_sentiment 需參考市場數據中的十年期實質殖利率、美元指數與金價走勢：
+           實質殖利率上升或美元走強通常對黃金不利，反之有利；地緣政治與通膨帶來的避險需求可抵銷部分影響。
+           reasoning 必須寫出 gold_sentiment 依據的實質殖利率與美元指數數值（含近期變化）；
+           若你的判斷與實質殖利率或美元的方向相反，請在 reasoning 說明原因。
 
         【當前 Fed 狀態】: {fed_state['fed_policy_phase']}
         【市場核心關注】: {fed_state['key_focus']}
